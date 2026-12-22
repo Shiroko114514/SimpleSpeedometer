@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:geolocator_platform_interface/geolocator_platform_interface.dart';
 
@@ -57,15 +56,8 @@ void main() {
     expect(find.text('继续测速'), findsNothing);
 
     Future<void> press(String label) async {
-      final button = tester.widget<ButtonStyleButton>(
-        find.ancestor(
-          of: find.text(label),
-          matching: find.bySubtype<ButtonStyleButton>(),
-        ),
-      );
-      // onPressed 实际返回 Future<void>，转型后在真实异步环境中等待完成
-      final handler = button.onPressed! as Future<void> Function();
-      await tester.runAsync(() => handler());
+      await tester.tap(find.text(label));
+      await tester.pump();
       await tester.pump();
     }
 

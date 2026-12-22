@@ -5,7 +5,7 @@ import 'package:simplespeedometer/main.dart';
 
 /// 复现"定位流不再产生数据"的模拟定位平台。
 ///
-/// - [getPositionStream] 不产生任何位置数据（`_lastPositionUpdate` 保持为空）
+/// - [getPositionStream] 不产生任何位置数据（读取始终未知）
 /// - [getCurrentPosition] 由看门狗调用，返回一个 speed=36 m/s（129.6 km/h）
 ///   的"行驶中"位置，用于验证看门狗会持续主动拉取并刷新速度
 class _MockGeolocatorPlatform extends GeolocatorPlatform {
@@ -61,19 +61,25 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
 
-    // 定位流无数据，此时尚未触发主动拉取，速度显示 0.0
-    expect(find.text('0.0'), findsOneWidget);
+    // 定位流无数据，此时尚未触发主动拉取，速度显示 --
+    expect(find.text('--'), findsOneWidget);
     expect(mock.currentPositionCalls, 0);
 
     // 让看门狗（周期 1s）运行 2 秒：
-    // 因为定位流一直没有数据，看门狗每个周期都会主动 getCurrentPosition 拉取
+    // 定位流没有数据时，看门狗主动 getCurrentPosition 拉取
     await tester.pump(const Duration(seconds: 1));
     await tester.pump(const Duration(seconds: 1));
 
-    expect(mock.currentPositionCalls, greaterThan(0),
-        reason: '定位流无数据时看门狗应主动拉取当前位置');
-    expect(find.text('129.6'), findsOneWidget,
-        reason: '看门狗拉取到 36 m/s 的位置后，速度应刷新为 129.6 km/h');
+    expect(
+      mock.currentPositionCalls,
+      greaterThan(0),
+      reason: '定位流无数据时看门狗应主动拉取当前位置',
+    );
+    expect(
+      find.text('129.6'),
+      findsOneWidget,
+      reason: '看门狗拉取到 36 m/s 的位置后，速度应刷新为 129.6 km/h',
+    );
 
     // 状态应保持"测速中"
     expect(find.text('测速中...'), findsOneWidget);

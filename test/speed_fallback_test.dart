@@ -57,17 +57,17 @@ Position _position({
 
 void main() {
   late _MockGeolocatorPlatform mock;
+  late GeolocatorPlatform original;
 
   setUp(() {
+    original = GeolocatorPlatform.instance;
     mock = _MockGeolocatorPlatform();
     GeolocatorPlatform.instance = mock;
   });
 
   tearDown(() {
-    final platform = GeolocatorPlatform.instance;
-    if (platform is _MockGeolocatorPlatform) {
-      platform.controller.close();
-    }
+    GeolocatorPlatform.instance = original;
+    mock.controller.close();
   });
 
   /// 启动测速。直接 tap + pump，使定位订阅与事件投递都落在同一个 fake-async
@@ -93,7 +93,7 @@ void main() {
 
     // 两次定位相隔 1 秒、相距约 10 米，系统给出的 speed 为 0（需要兜底推算）。
     // 两条数据在测试里几乎同时到达，若按到达时间算 dt，速度会被放大到荒谬量级。
-    final first = DateTime(2024, 1, 1, 12, 0, 0);
+    final first = DateTime.now().subtract(const Duration(seconds: 4));
     final second = first.add(const Duration(seconds: 1));
     const lat1 = 31.230400;
     const lng1 = 121.473700;
@@ -101,21 +101,11 @@ void main() {
 
     await emit(
       tester,
-      _position(
-        latitude: lat1,
-        longitude: lng1,
-        speed: 0,
-        timestamp: first,
-      ),
+      _position(latitude: lat1, longitude: lng1, speed: 0, timestamp: first),
     );
     await emit(
       tester,
-      _position(
-        latitude: lat2,
-        longitude: lng1,
-        speed: 0,
-        timestamp: second,
-      ),
+      _position(latitude: lat2, longitude: lng1, speed: 0, timestamp: second),
     );
 
     final meters = Geolocator.distanceBetween(lat1, lng1, lat2, lng1);
@@ -124,7 +114,8 @@ void main() {
     expect(
       find.text(expectedKmh),
       findsOneWidget,
-      reason: '应按 1 秒的定位时间差推算速度（$expectedKmh km/h），'
+      reason:
+          '应按 1 秒的定位时间差推算速度（$expectedKmh km/h），'
           '而不是按几乎同时的到达时间',
     );
   });
@@ -133,7 +124,7 @@ void main() {
     await start(tester);
 
     // 静止但 GPS 位置在 ±2 米内漂移，精度 5 米 —— 位移完全在噪声范围内
-    final t0 = DateTime(2024, 1, 1, 12, 0, 0);
+    final t0 = DateTime.now().subtract(const Duration(seconds: 4));
     const lat = 31.230400;
     const lng = 121.473700;
 
@@ -150,23 +141,15 @@ void main() {
       );
     }
 
-    expect(
-      find.text('0.0'),
-      findsOneWidget,
-      reason: '抖动幅度低于定位精度时不应推算速度',
-    );
-    expect(
-      find.text('0 m'),
-      findsOneWidget,
-      reason: '抖动幅度低于定位精度时不应累加距离',
-    );
+    expect(find.text('0.0'), findsOneWidget, reason: '抖动幅度低于定位精度时不应推算速度');
+    expect(find.text('0 m'), findsOneWidget, reason: '抖动幅度低于定位精度时不应累加距离');
   });
 
   testWidgets('真实位移超过定位精度时正常累计距离', (WidgetTester tester) async {
     await start(tester);
 
     // 每次约 33 米，远大于 5 米精度
-    final t0 = DateTime(2024, 1, 1, 12, 0, 0);
+    final t0 = DateTime.now().subtract(const Duration(seconds: 4));
     const lat = 31.230400;
     const lng = 121.473700;
     const stepLat = 0.0003;
@@ -194,12 +177,7 @@ void main() {
       ),
     );
 
-    final meters = Geolocator.distanceBetween(
-      lat,
-      lng,
-      lat + stepLat * 2,
-      lng,
-    );
+    final meters = Geolocator.distanceBetween(lat, lng, lat + stepLat * 2, lng);
     final expected = '${meters.toStringAsFixed(0)} m';
 
     expect(
@@ -209,7 +187,7 @@ void main() {
     );
   });
 
-  testWidgets('速度读数不超过表盘量程', (WidgetTester tester) async {
+  testWidgets('超量程速度被拒绝而不是显示虚假的最大速度', (WidgetTester tester) async {
     await start(tester);
 
     // 系统给出的速度远超表盘上限 400 km/h（500 m/s = 1800 km/h）
@@ -219,15 +197,11 @@ void main() {
         latitude: 31.230400,
         longitude: 121.473700,
         speed: 500,
-        timestamp: DateTime(2024, 1, 1, 12, 0, 0),
+        timestamp: DateTime.now().subtract(const Duration(seconds: 4)),
       ),
     );
 
-    expect(
-      find.text('400.0'),
-      findsOneWidget,
-      reason: '读数应钳制到表盘量程 400 km/h，与表盘保持一致',
-    );
+    expect(find.text('--'), findsOneWidget, reason: '不可信的定位速度应保持未知读数');
     expect(find.text('1800.0'), findsNothing);
   });
 }

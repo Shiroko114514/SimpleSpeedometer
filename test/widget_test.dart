@@ -35,8 +35,11 @@ void main() {
     // 按钮底部在屏幕范围内，无需滚动即可见
     final rect = tester.getRect(startButton);
     final screenHeight = tester.view.physicalSize.height;
-    expect(rect.bottom, lessThanOrEqualTo(screenHeight),
-        reason: '开始按钮应在屏幕内一屏可见，实际底部=${rect.bottom}，屏幕高=$screenHeight');
+    expect(
+      rect.bottom,
+      lessThanOrEqualTo(screenHeight),
+      reason: '开始按钮应在屏幕内一屏可见，实际底部=${rect.bottom}，屏幕高=$screenHeight',
+    );
 
     // 速度数值也应可见
     final speedRect = tester.getRect(find.text('0.0'));
