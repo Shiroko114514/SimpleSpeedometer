@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'core/app_colors.dart';
 import 'pages/speedometer_page.dart';
@@ -27,7 +27,7 @@ class SpeedometerApp extends StatelessWidget {
       title: 'SimpleSpeedometer',
       theme: base.copyWith(
         scaffoldBackgroundColor: AppColors.bgTop,
-        appBarTheme: const AppBarTheme(
+        appBarTheme: const AppBarThemeData(
           backgroundColor: Colors.transparent,
           surfaceTintColor: Colors.transparent,
           elevation: 0,

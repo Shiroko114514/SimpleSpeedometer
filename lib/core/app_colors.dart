@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'dart:ui';
 
 /// 深色仪表盘配色：低亮度底色 + 青色强调色，减少夜间读数时的眩光。
 abstract final class AppColors {
