@@ -20,7 +20,9 @@ class _MockGeolocatorPlatform extends GeolocatorPlatform {
 
   @override
   Stream<Position> getPositionStream({LocationSettings? locationSettings}) {
-    return StreamController<Position>().stream;
+    // Dart's no-op cancellation returns a shared root-zone Future.
+    // Simulate the plugin's asynchronous cleanup in the widget test zone.
+    return StreamController<Position>(onCancel: () async {}).stream;
   }
 
   @override

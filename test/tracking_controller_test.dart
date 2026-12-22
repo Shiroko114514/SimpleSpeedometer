@@ -9,7 +9,10 @@ import 'package:simplespeedometer/services/location_service.dart';
 import 'helpers/location_fixtures.dart';
 
 class _Location extends LocationService {
-  final fixes = StreamController<Position>.broadcast();
+  final _streams = <StreamController<Position>>[];
+  StreamController<Position> get fixes => _streams.last;
+  bool get hasListener => _streams.isNotEmpty && fixes.hasListener;
+  Completer<void>? cancellation;
   final pending = <Completer<Position>>[];
   Completer<void>? permission;
   int prepareCalls = 0;
@@ -21,7 +24,24 @@ class _Location extends LocationService {
   }
 
   @override
-  Stream<Position> positions() => fixes.stream;
+  Stream<Position> positions() {
+    // Use a fresh stream per session, as the native plugin does. Provide an
+    // asynchronous onCancel so its cleanup Future belongs to the same fake
+    // async zone instead of Dart's shared root-zone no-op Future.
+    final stream = StreamController<Position>(
+      onCancel: () async {
+        await cancellation?.future;
+      },
+    );
+    _streams.add(stream);
+    return stream.stream;
+  }
+
+  Future<void> close() async {
+    for (final stream in _streams) {
+      await stream.close();
+    }
+  }
 
   @override
   Future<Position> currentPosition() {
@@ -44,7 +64,7 @@ void main() {
 
   tearDown(() async {
     controller.dispose();
-    await location.fixes.close();
+    await location.close();
   });
 
   testWidgets(
@@ -111,6 +131,32 @@ void main() {
     await controller.end();
   });
 
+  testWidgets('pause waits for stream cleanup before allowing a new start', (
+    tester,
+  ) async {
+    await controller.start();
+    final cancellation = location.cancellation = Completer<void>();
+    final pausing = controller.pause();
+
+    expect(controller.state, TrackingState.stopping);
+    expect(controller.isBusy, true);
+    await controller.start();
+    expect(location.prepareCalls, 1);
+    expect(controller.state, TrackingState.stopping);
+
+    cancellation.complete();
+    await pausing;
+    expect(controller.state, TrackingState.paused);
+    expect(controller.isBusy, false);
+    expect(location.hasListener, false);
+
+    await controller.start();
+    expect(controller.state, TrackingState.tracking);
+    expect(location.prepareCalls, 2);
+    expect(location.hasListener, true);
+    await controller.end();
+  });
+
   testWidgets('permission failure is surfaced and retry works', (tester) async {
     final permission = location.permission = Completer<void>();
     final start = controller.start();
@@ -163,7 +209,7 @@ void main() {
     await starting;
     expect(controller.state, TrackingState.idle);
     expect(controller.hasSession, false);
-    expect(location.fixes.hasListener, false);
+    expect(location.hasListener, false);
   });
 
   testWidgets('stream error preserves session and permits recovery', (
@@ -196,7 +242,7 @@ void main() {
     pendingController.dispose();
     permission.complete();
     await starting;
-    expect(pendingLocation.fixes.hasListener, false);
-    await pendingLocation.fixes.close();
+    expect(pendingLocation.hasListener, false);
+    await pendingLocation.close();
   });
 }

@@ -13,9 +13,30 @@
 
 ## 环境要求
 
-- Flutter 3.41.3
-- Dart 3.11.1
-- Android 构建需要 Android SDK 和 Java 17 或更高版本
+- Flutter 3.50.4（CI 固定版本）
+- Dart 3.14.4（随 Flutter SDK 一同更新）
+- iOS：最低 iOS 15.0，适配 Xcode 27 / iOS 27 SDK
+- macOS：最低 macOS 12.0
+- Android：最低 API 24，构建需要 Android SDK 和 Java 17 或更高版本；AGP 9.3.1、Gradle 9.5.0、Kotlin 2.4.20
+
+### 从旧版本升级
+
+请先将本地 Flutter stable SDK 更新到 3.50.4（或兼容的较新稳定版）。升级后需要重新解析 Dart 依赖和生成原生依赖配置，并提交更新后的 lock 文件。
+
+```bash
+flutter channel stable
+flutter upgrade
+flutter --version
+flutter clean
+flutter pub get
+flutter precache --ios
+(cd ios && pod install)
+flutter analyze
+flutter test
+flutter build ios --simulator
+```
+
+上述 iOS 构建需要在安装 Xcode 和 CocoaPods 的 macOS 上运行。为减少此次 SDK 升级的迁移风险，项目暂时保留 CocoaPods，Swift Package Manager 迁移单独处理。
 
 ## 本地运行
 
