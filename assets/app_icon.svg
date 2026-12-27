@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 108 108">
+  <defs>
+    <linearGradient id="background" x2="0" y2="1">
+      <stop stop-color="#192c40"/>
+      <stop offset="1" stop-color="#0a1017"/>
+    </linearGradient>
+    <linearGradient id="speed" x1="0" y1="1" x2="0.75" y2="0">
+      <stop stop-color="#12b8ce"/>
+      <stop offset="0.6" stop-color="#31e1c4"/>
+      <stop offset="1" stop-color="#7dfbd1"/>
+    </linearGradient>
+    <linearGradient id="high" x2="0" y2="1">
+      <stop stop-color="#ffc857"/>
+      <stop offset="1" stop-color="#ff5470"/>
+    </linearGradient>
+  </defs>
+  <rect width="108" height="108" fill="url(#background)"/>
+  <g id="gauge">
+    <g fill="none" stroke-width="10.5" stroke-linecap="round">
+      <path stroke="url(#speed)" d="M27.97 81.08 A33.5 33.5 0 0 1 71.75 31.59"/>
+      <path stroke="url(#high)" d="M85.68 49.09 A33.5 33.5 0 0 1 80.03 81.08"/>
+    </g>
+    <path fill="#f4faff" fill-rule="evenodd" transform="translate(54 60) rotate(-39)"
+          d="M1.8 -8.31 L41 -0.85 Q42.7 0 41 0.85 L1.8 8.31 A8.5 8.5 0 1 1 1.8 -8.31 Z
+             M-3 0 A3 3 0 1 0 3 0 A3 3 0 1 0 -3 0 Z"/>
+  </g>
+</svg>

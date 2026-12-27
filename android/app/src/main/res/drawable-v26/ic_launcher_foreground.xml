@@ -1,0 +1,29 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <!-- Fit the gauge from assets/app_icon.svg inside the 66 dp safe circle. -->
+    <group android:pivotX="54" android:pivotY="54" android:scaleX="0.76" android:scaleY="0.76">
+        <path android:pathData="M27.97 81.08 A33.5 33.5 0 0 1 71.75 31.59"
+            android:strokeWidth="10.5" android:strokeLineCap="round">
+            <aapt:attr name="android:strokeColor">
+                <gradient android:startX="20.5" android:startY="81.08" android:endX="61.17" android:endY="30.15">
+                    <item android:offset="0" android:color="#12B8CE" />
+                    <item android:offset="0.6" android:color="#31E1C4" />
+                    <item android:offset="1" android:color="#7DFBD1" />
+                </gradient>
+            </aapt:attr>
+        </path>
+        <path android:pathData="M85.68 49.09 A33.5 33.5 0 0 1 80.03 81.08"
+            android:strokeWidth="10.5" android:strokeLineCap="round">
+            <aapt:attr name="android:strokeColor">
+                <gradient android:startY="49.09" android:endY="81.08"
+                    android:startColor="#FFC857" android:endColor="#FF5470" />
+            </aapt:attr>
+        </path>
+        <group android:translateX="54" android:translateY="60" android:rotation="-39">
+            <path android:fillColor="#F4FAFF" android:fillType="evenOdd"
+                android:pathData="M1.8 -8.31 L41 -0.85 Q42.7 0 41 0.85 L1.8 8.31 A8.5 8.5 0 1 1 1.8 -8.31 Z M-3 0 A3 3 0 1 0 3 0 A3 3 0 1 0 -3 0 Z" />
+        </group>
+    </group>
+</vector>
